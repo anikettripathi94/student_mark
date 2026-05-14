@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161b26;
+      --surface2: #1e2535;
+      --border: #2a3348;
+      --accent: #7c6af7;
+      --accent2: #f7c86a;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #facc15;
+      --text: #e8eaf0;
+      --muted: #6b7897;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1f35 0%, #0d1220 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+    /* GPA Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .stat-card .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent2);
+      line-height: 1;
+    }
+
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Form */
+    .form-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 36px;
+    }
+
+    .form-section h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      header { padding: 20px; }
+    }
+
+    label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+
+    input, select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 20px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: #6a59e0; transform: translateY(-1px); }
+
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+
+    .btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); padding: 6px 14px; font-size: 0.78rem; }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    .btn-edit { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 6px 14px; font-size: 0.78rem; }
+    .btn-edit:hover { background: var(--accent); color: #fff; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 { font-size: 1rem; font-weight: 700; }
+    .table-header span { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+
+    td { padding: 14px 20px; font-size: 0.9rem; }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      font-family: 'DM Mono', monospace;
+    }
+    .grade-A { background: rgba(74,222,128,0.15); color: var(--green); }
+    .grade-B { background: rgba(124,106,247,0.15); color: var(--accent); }
+    .grade-C { background: rgba(247,200,106,0.15); color: var(--accent2); }
+    .grade-D { background: rgba(250,204,21,0.12); color: var(--yellow); }
+    .grade-F { background: rgba(248,113,113,0.15); color: var(--red); }
+
+    .actions { display: flex; gap: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.3s;
+      z-index: 999;
+      max-width: 320px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-left-color: var(--red); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      width: 420px;
+      max-width: 90vw;
+    }
+
+    .modal h3 { font-size: 1.1rem; margin-bottom: 20px; font-weight: 700; }
+
+    .modal .form-group { margin-bottom: 16px; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📚 Grade Tracker</h1>
+    <p>Student Academic Dashboard</p>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">GPA</div>
+      <div class="value" id="gpa">—</div>
+      <div class="sub">4.0 Scale</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Subjects</div>
+      <div class="value" id="subjectCount">0</div>
+      <div class="sub">Enrolled</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Credits</div>
+      <div class="value" id="totalCredits">0</div>
+      <div class="sub">Total hours</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Average</div>
+      <div class="value" id="avgGrade">—</div>
+      <div class="sub">Percentage</div>
+    </div>
+  </div>
+
+  <!-- Add Form -->
+  <div class="form-section">
+    <h2>Add Subject</h2>
+    <div class="form-grid">
+      <div>
+        <label>Subject Name</label>
+        <input type="text" id="subjectInput" placeholder="e.g. Mathematics" />
+      </div>
+      <div>
+        <label>Grade (%)</label>
+        <input type="number" id="gradeInput" placeholder="0–100" min="0" max="100" />
+      </div>
+      <div>
+        <label>Credits</label>
+        <input type="number" id="creditsInput" placeholder="3" min="1" max="6" value="3" />
+      </div>
+      <div>
+        <label>Semester</label>
+        <input type="text" id="semesterInput" placeholder="Spring 2025" value="Spring 2025" />
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn-primary" onclick="addGrade()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <h2>All Subjects</h2>
+      <span id="recordCount">0 records</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Grade</th>
+          <th>Letter</th>
+          <th>Credits</th>
+          <th>Semester</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="gradesTableBody">
+        <tr><td colspan="6"><div class="empty-state"><div class="icon">📖</div><p>No subjects yet. Add your first subject above!</p></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Grade</h3>
+    <input type="hidden" id="editId" />
+    <div class="form-group">
+      <label>Subject Name</label>
+      <input type="text" id="editSubject" />
+    </div>
+    <div class="form-group">
+      <label>Grade (%)</label>
+      <input type="number" id="editGrade" min="0" max="100" />
+    </div>
+    <div class="form-group">
+      <label>Credits</label>
+      <input type="number" id="editCredits" min="1" max="6" />
+    </div>
+    <div class="form-group">
+      <label>Semester</label>
+      <input type="text" id="editSemester" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="closeModal()">Cancel</button>
+      <button class="btn-success" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/api/grades';
+
+  async function fetchGrades() {
+    const res = await fetch(API);
+    const data = await res.json();
+    if (!data.success) return;
+
+    const { data: grades, gpa, totalCredits, count } = data;
+
+    document.getElementById('gpa').textContent = gpa;
+    document.getElementById('subjectCount').textContent = count;
+    document.getElementById('totalCredits').textContent = totalCredits;
+
+    const avg = count > 0
+      ? (grades.reduce((s, g) => s + g.grade, 0) / count).toFixed(1)
+      : '—';
+    document.getElementById('avgGrade').textContent = avg !== '—' ? avg + '%' : '—';
+    document.getElementById('recordCount').textContent = `${count} record${count !== 1 ? 's' : ''}`;
+
+    const tbody = document.getElementById('gradesTableBody');
+    if (grades.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📖</div><p>No subjects yet. Add your first subject above!</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = grades.map(g => `
+      <tr>
+        <td><strong>${g.subject}</strong></td>
+        <td><span style="font-family:'DM Mono',monospace;font-weight:600">${g.grade}%</span></td>
+        <td><span class="grade-badge grade-${g.letterGrade}">${g.letterGrade}</span></td>
+        <td>${g.credits} cr</td>
+        <td><span style="color:var(--muted);font-size:0.82rem">${g.semester || '—'}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn-edit" onclick="openEdit('${g._id}','${g.subject.replace(/'/g,"\\'")}',${g.grade},${g.credits},'${(g.semester||'').replace(/'/g,"\\'")}')">Edit</button>
+            <button class="btn-danger" onclick="deleteGrade('${g._id}','${g.subject.replace(/'/g,"\\'")}')">Drop</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function addGrade() {
+    const subject = document.getElementById('subjectInput').value.trim();
+    const grade = parseFloat(document.getElementById('gradeInput').value);
+    const credits = parseInt(document.getElementById('creditsInput').value);
+    const semester = document.getElementById('semesterInput').value.trim();
+
+    if (!subject || isNaN(grade)) return showToast('Please fill in subject and grade.', true);
+
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, grade, credits, semester }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message);
+      document.getElementById('subjectInput').value = '';
+      document.getElementById('gradeInput').value = '';
+      fetchGrades();
+    } else {
+      showToast(data.message, true);
+    }
+  }
+
+  function openEdit(id, subject, grade, credits, semester) {
+    document.getElementById('editId').value = id;
+    document.getElementById('editSubject').value = subject;
+    document.getElementById('editGrade').value = grade;
+    document.getElementById('editCredits').value = credits;
+    document.getElementById('editSemester').value = semester;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  async function saveEdit() {
+    const id = document.getElementById('editId').value;
+    const subject = document.getElementById('editSubject').value.trim();
+    const grade = parseFloat(document.getElementById('editGrade').value);
+    const credits = parseInt(document.getElementById('editCredits').value);
+    const semester = document.getElementById('editSemester').value.trim();
+
+    const res = await fetch(`${API}/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, grade, credits, semester }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message);
+      closeModal();
+      fetchGrades();
+    } else {
+      showToast(data.message, true);
+    }
+  }
+
+  async function deleteGrade(id, subject) {
+    if (!confirm(`Drop "${subject}" from your records?`)) return;
+    const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) { showToast(data.message); fetchGrades(); }
+    else showToast(data.message, true);
+  }
+
+  function showToast(msg, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toast.className = 'toast'; }, 3500);
+  }
+
+  fetchGrades();
+</script>
+</body>
+</html>
